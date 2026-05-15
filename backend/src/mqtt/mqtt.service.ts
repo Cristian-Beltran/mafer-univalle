@@ -91,7 +91,8 @@ export class MqttService implements OnModuleInit, OnModuleDestroy {
       typeof payload?.temperature === 'number' &&
       typeof payload?.humidity === 'number' &&
       typeof payload?.fanOn === 'boolean' &&
-      typeof payload?.buzzerOn === 'boolean'
+      typeof payload?.buzzerOn === 'boolean' &&
+      (payload?.doorOpen === undefined || typeof payload?.doorOpen === 'boolean')
     );
   }
 }

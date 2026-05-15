@@ -6,9 +6,10 @@ import { InventoryMovement } from './inventory-movement.entity';
 import { MedicationsModule } from '../medications/medications.module';
 import { InventoryLot } from './inventory-lot.entity';
 import { AlertsModule } from '../alerts/alerts.module';
+import { MqttModule } from '../mqtt/mqtt.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([InventoryMovement, InventoryLot]), MedicationsModule, AlertsModule],
+  imports: [TypeOrmModule.forFeature([InventoryMovement, InventoryLot]), MedicationsModule, AlertsModule, MqttModule],
   controllers: [InventoryController],
   providers: [InventoryService],
 })

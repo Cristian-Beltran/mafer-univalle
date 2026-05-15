@@ -1,4 +1,4 @@
-import { IsBoolean, IsNumber } from 'class-validator';
+import { IsBoolean, IsNumber, IsOptional } from 'class-validator';
 
 export class IngestReadingDto {
   @IsNumber()
@@ -12,4 +12,8 @@ export class IngestReadingDto {
 
   @IsBoolean()
   buzzerOn: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  doorOpen?: boolean;
 }

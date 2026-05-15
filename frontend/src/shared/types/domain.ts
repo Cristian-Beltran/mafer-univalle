@@ -45,6 +45,7 @@ export interface CabinetReading {
   humidity: number;
   fanOn: boolean;
   buzzerOn: boolean;
+  doorOpen?: boolean;
   createdAt?: string;
 }
 

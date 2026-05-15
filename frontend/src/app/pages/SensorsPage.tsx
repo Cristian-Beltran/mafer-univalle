@@ -21,6 +21,7 @@ const columns: ColumnDef<CabinetReading>[] = [
   { accessorKey: "humidity", header: "Humedad" },
   { accessorKey: "fanOn", header: "Ventilador", cell: ({ row }) => (row.original.fanOn ? "Encendido" : "Apagado") },
   { accessorKey: "buzzerOn", header: "Buzzer", cell: ({ row }) => (row.original.buzzerOn ? "Activo" : "Inactivo") },
+  { accessorKey: "doorOpen", header: "Puerta", cell: ({ row }) => (row.original.doorOpen ? "Abierta" : "Cerrada") },
 ];
 
 export function SensorsPage() {

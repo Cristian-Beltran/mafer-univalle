@@ -17,6 +17,9 @@ export class CabinetReading {
   @Column({ default: false })
   buzzerOn: boolean;
 
+  @Column({ default: false })
+  doorOpen: boolean;
+
   @CreateDateColumn()
   createdAt: Date;
 }

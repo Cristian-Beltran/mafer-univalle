@@ -81,6 +81,26 @@ export class AlertsService {
     return saved;
   }
 
+  async createDoorOpenAlert() {
+    const existing = await this.alertsRepository.findOne({
+      where: { type: 'DOOR_OPEN', acknowledged: false },
+      order: { createdAt: 'DESC' },
+    });
+
+    if (existing) {
+      return existing;
+    }
+
+    const alert = this.alertsRepository.create({
+      type: 'DOOR_OPEN',
+      severity: 'high',
+      message: 'Puerta del gabinete abierta',
+    });
+    const saved = await this.alertsRepository.save(alert);
+    this.alertsGateway.emitAlertCreated(saved);
+    return saved;
+  }
+
   findAll() {
     return this.alertsRepository.find({ order: { createdAt: 'DESC' } });
   }
@@ -116,6 +136,15 @@ export class AlertsService {
     const alerts = await this.alertsRepository.find({ where: { type: 'LOW_STOCK', acknowledged: false } });
     const targets = alerts.filter((alert) => alert.metadata?.medicationId === medicationId);
     for (const alert of targets) {
+      alert.acknowledged = true;
+      await this.alertsRepository.save(alert);
+      this.alertsGateway.emitAlertAcknowledged({ id: alert.id });
+    }
+  }
+
+  async resolveDoorOpenAlerts() {
+    const alerts = await this.alertsRepository.find({ where: { type: 'DOOR_OPEN', acknowledged: false } });
+    for (const alert of alerts) {
       alert.acknowledged = true;
       await this.alertsRepository.save(alert);
       this.alertsGateway.emitAlertAcknowledged({ id: alert.id });

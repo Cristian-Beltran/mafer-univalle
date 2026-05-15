@@ -24,14 +24,19 @@ export class CabinetService {
   }
 
   async processReading(reading: IngestReadingDto) {
-    this.gateway.emitReading(reading);
-    await this.createAlertsIfNeeded(reading);
+    const normalizedReading: IngestReadingDto = {
+      ...reading,
+      doorOpen: reading.doorOpen ?? false,
+    };
+
+    this.gateway.emitReading(normalizedReading);
+    await this.createAlertsIfNeeded(normalizedReading);
 
     const now = Date.now();
     const intervalMs = appConfig.sensorSaveIntervalMs;
     if (now - this.lastPersistedAt >= intervalMs) {
       this.lastPersistedAt = now;
-      const entity = this.cabinetRepository.create(reading);
+      const entity = this.cabinetRepository.create(normalizedReading);
       await this.cabinetRepository.save(entity);
     }
 
@@ -57,6 +62,11 @@ export class CabinetService {
     }
     if (reading.humidity >= 75) {
       await this.alertsService.create('HUM_HIGH', 'Humedad alta en gabinete', 'high');
+    }
+    if (reading.doorOpen) {
+      await this.alertsService.createDoorOpenAlert();
+    } else {
+      await this.alertsService.resolveDoorOpenAlerts();
     }
   }
 }

@@ -5,6 +5,7 @@ export const mqttConfig = {
   password: '',
   clientId: 'cabinet-backend-dev',
   telemetryTopic: 'cabinet/telemetry',
+  lcdMessageTopic: 'cabinet/lcd/messages',
   reconnectPeriodMs: 5000,
   publicPorts: {
     tcp: 1883,

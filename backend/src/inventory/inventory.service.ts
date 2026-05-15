@@ -8,6 +8,8 @@ import { MovementType } from './enums/movement-type.enum';
 import { UserRole } from '../common/enums/user-role.enum';
 import { InventoryLot } from './inventory-lot.entity';
 import { AlertsService } from '../alerts/alerts.service';
+import { MqttService } from '../mqtt/mqtt.service';
+import { mqttConfig } from '../config';
 
 @Injectable()
 export class InventoryService implements OnModuleInit, OnModuleDestroy {
@@ -20,6 +22,7 @@ export class InventoryService implements OnModuleInit, OnModuleDestroy {
     private readonly lotRepository: Repository<InventoryLot>,
     private readonly medicationsService: MedicationsService,
     private readonly alertsService: AlertsService,
+    private readonly mqttService: MqttService,
   ) {}
 
   onModuleInit() {
@@ -104,7 +107,9 @@ export class InventoryService implements OnModuleInit, OnModuleDestroy {
       createdByUserId: userId,
       medicationId: medication.id,
     });
-    return this.movementRepository.save(movement);
+    const savedMovement = await this.movementRepository.save(movement);
+    this.publishLcdMedicationMessage(dto.type, medication.name, dto.quantity);
+    return savedMovement;
   }
 
   findAll(): Promise<InventoryMovement[]> {
@@ -219,5 +224,34 @@ export class InventoryService implements OnModuleInit, OnModuleDestroy {
     const target = new Date(`${targetDate}T00:00:00.000Z`).getTime();
     const base = new Date(`${baseDate}T00:00:00.000Z`).getTime();
     return Math.floor((target - base) / (1000 * 60 * 60 * 24));
+  }
+
+  private publishLcdMedicationMessage(type: MovementType, medicationName: string, quantity: number) {
+    if (type !== MovementType.ENTRY && type !== MovementType.EXIT && type !== MovementType.DISCARD_EXPIRED) {
+      return;
+    }
+
+    const action =
+      type === MovementType.ENTRY
+        ? 'INGRESO'
+        : type === MovementType.EXIT
+          ? 'SALIDA'
+          : 'DESCARTE';
+    const line1 =
+      type === MovementType.DISCARD_EXPIRED
+        ? 'DESCARTE MED'
+        : `${action} MED`;
+    const compactName = medicationName.length > 16 ? medicationName.slice(0, 16) : medicationName;
+
+    this.mqttService.publishCommand(mqttConfig.lcdMessageTopic, {
+      event: 'LCD_MESSAGE',
+      action,
+      medicationName,
+      quantity,
+      line1,
+      line2: compactName,
+      serialMessage: `${action}:${medicationName}`,
+      createdAt: new Date().toISOString(),
+    });
   }
 }
